@@ -23,3 +23,12 @@ It omits forks, archived repositories and the `portfolio` repository itself. New
 
 ## Updating
 Edit the files in GitHub and commit changes. GitHub Pages will redeploy automatically.
+
+
+## Automatic and manual content
+
+The **Recent public repositories** area is fetched automatically from the GitHub public REST API when the page loads. It is separate from the **Projects with Purpose** cards and the **Learning by Building** cards.
+
+The featured project cards and learning cards are manually curated by the owner in `index.html`. Visitors cannot submit or edit content. To update either manual section, edit its relevant card in `index.html`, save, then commit and push the changes using GitHub Desktop. New public repositories appear in the automatic feed on a later page load; the manually curated cards remain unchanged unless the owner edits them.
+
+For each project, update its title, purpose description, metrics (if verified), and Tools Used tags. For each learning card, update its status, topic, description, and tools. Keep claims and metrics accurate.

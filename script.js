@@ -15,30 +15,52 @@ nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => 
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Every technology/practice chip uses automatic lime initials, including new items
-// manually added to index.html. No icon-name mapping needs to be maintained.
-function enhanceTechChip(chip) {
-  if (!(chip instanceof HTMLElement) || chip.dataset.initialsReady === "true") return;
+// Tool chips: keep recognizable lime logos when available; otherwise create
+// a two-letter lime fallback automatically (e.g. "Elastic" -> "el").
+function getChipLabel(chip) {
+  const clone = chip.cloneNode(true);
+  clone.querySelectorAll("img, .fallback-tech-icon").forEach(el => el.remove());
+  return clone.textContent.trim();
+}
 
-  // Remove any old brand/fallback icon so the label is read cleanly.
-  chip.querySelectorAll("img, .fallback-tech-icon").forEach(icon => icon.remove());
-  const label = chip.textContent.trim();
-  const initials = (label.match(/[a-z0-9]/gi) || []).slice(0, 2).join("").toLowerCase();
-
+function makeFallbackIcon(chip) {
+  chip.querySelectorAll(".fallback-tech-icon").forEach(el => el.remove());
+  const label = getChipLabel(chip);
+  const words = label.match(/[A-Za-z0-9]+/g) || [];
+  const initials = (words.length > 1
+    ? words.slice(0, 2).map(word => word[0]).join("")
+    : (words[0] || "").slice(0, 2)).toLowerCase();
   const mark = document.createElement("span");
   mark.className = "fallback-tech-icon";
   mark.setAttribute("aria-hidden", "true");
   mark.textContent = initials || "•";
   chip.prepend(mark);
-  chip.dataset.initialsReady = "true";
+}
+
+function enhanceTechChip(chip) {
+  if (!(chip instanceof HTMLElement)) return;
+  const image = chip.querySelector("img");
+  if (image) {
+    image.alt = "";
+    image.addEventListener("error", () => {
+      image.remove();
+      makeFallbackIcon(chip);
+    }, { once: true });
+    if (image.complete && image.naturalWidth === 0) {
+      image.remove();
+      makeFallbackIcon(chip);
+    }
+  } else {
+    makeFallbackIcon(chip);
+  }
 }
 
 function enhanceTechChips(root = document) {
-  if (root.matches?.(".tech-chip, .project-tags span")) enhanceTechChip(root);
-  root.querySelectorAll?.(".tech-chip, .project-tags span").forEach(enhanceTechChip);
+  const selector = ".tech-chip, .chips > span, .project-tags span";
+  if (root.matches?.(selector)) enhanceTechChip(root);
+  root.querySelectorAll?.(selector).forEach(enhanceTechChip);
 }
 
-// Enhance existing chips and any new chips added later to the page.
 enhanceTechChips();
 const techChipObserver = new MutationObserver(mutations => {
   mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
@@ -54,20 +76,34 @@ async function loadGitHubRepositories() {
   const status = document.getElementById("repo-status");
   if (!grid || !status) return;
 
+  const endpoint = "https://api.github.com/users/prak310/repos?sort=updated&direction=desc&per_page=100&type=owner";
+  status.textContent = "Connecting to GitHub…";
+  grid.replaceChildren();
+
   try {
-    const response = await fetch(
-      "https://api.github.com/users/prak310/repos?sort=updated&per_page=100&type=owner",
-      { headers: { Accept: "application/vnd.github+json" } }
-    );
-    if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+    const response = await fetch(endpoint, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      let reason = `GitHub returned HTTP ${response.status}`;
+      if (response.status === 403) reason += " (rate limit or access restriction)";
+      if (response.status === 404) reason += " (check the GitHub username)";
+      throw new Error(reason);
+    }
+
     const repositories = await response.json();
+    if (!Array.isArray(repositories)) throw new Error("Unexpected response from GitHub");
     const visible = repositories
-      .filter(repo => !repo.fork && !repo.archived && repo.name.toLowerCase() !== "portfolio")
+      .filter(repo => !repo.fork && !repo.archived && !repo.disabled)
+      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
       .slice(0, 9);
 
-    grid.replaceChildren();
     if (!visible.length) {
-      status.textContent = "No public repositories to show yet. New public repositories will appear here automatically.";
+      status.textContent = "No public repositories were found for @prak310 yet.";
       return;
     }
 
@@ -86,7 +122,7 @@ async function loadGitHubRepositories() {
         meta.append(language);
       }
       const stars = document.createElement("span");
-      stars.textContent = `✳ ${repo.stargazers_count}`;
+      stars.textContent = `✳ ${repo.stargazers_count || 0}`;
       meta.append(stars);
       const link = document.createElement("a");
       link.href = repo.html_url;
@@ -96,10 +132,17 @@ async function loadGitHubRepositories() {
       card.append(title, description, meta, link);
       grid.append(card);
     });
-    status.textContent = `Showing ${visible.length} recently updated public ${visible.length === 1 ? "repository" : "repositories"}. Refresh the page to check for updates.`;
+    status.textContent = `Showing ${visible.length} recently updated public ${visible.length === 1 ? "repository" : "repositories"} from @prak310.`;
   } catch (error) {
-    status.textContent = "The live repository list is temporarily unavailable. You can still browse all repositories on GitHub.";
     console.warn("Could not load GitHub repositories:", error);
+    status.textContent = `${error.message}. Try refreshing, or visit github.com/prak310?tab=repositories.`;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "repo-retry";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", loadGitHubRepositories);
+    status.append(" ", retry);
   }
 }
+
 loadGitHubRepositories();

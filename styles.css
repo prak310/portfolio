@@ -48,3 +48,57 @@ body{position:relative;isolation:isolate;background:
 .repo-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--lime),transparent);opacity:.65}
 .repo-card a{display:inline-block;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.ambient-one,.ambient-two,.ambient-three{animation:none!important}}
+
+
+/* Enhanced Graphite + Lime atmosphere: aurora haze, light trails and depth */
+body{
+  background-color:#15181b;
+  background-image:
+    radial-gradient(ellipse at 12% 8%,#34451d66 0%,transparent 34%),
+    radial-gradient(ellipse at 88% 18%,#253b1760 0%,transparent 31%),
+    radial-gradient(ellipse at 52% 62%,#26321b40 0%,transparent 42%),
+    linear-gradient(135deg,#15181b 0%,#1a1e20 48%,#15181b 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-22%;
+  z-index:-3;
+  pointer-events:none;
+  opacity:.42;
+  background:
+    radial-gradient(ellipse at 22% 24%,#a3e63528 0%,transparent 23%),
+    radial-gradient(ellipse at 78% 34%,#84cc1620 0%,transparent 26%),
+    radial-gradient(ellipse at 58% 78%,#a3e63519 0%,transparent 25%),
+    conic-gradient(from 215deg at 50% 50%,transparent 0deg,#a3e6350b 48deg,transparent 105deg,#84cc1610 180deg,transparent 250deg);
+  filter:blur(30px);
+  transform:translate3d(0,0,0);
+  animation:lime-aurora 32s ease-in-out infinite alternate;
+}
+.background-grid{
+  opacity:.17;
+  background-image:
+    linear-gradient(#a3e63512 1px,transparent 1px),
+    linear-gradient(90deg,#a3e63512 1px,transparent 1px),
+    linear-gradient(135deg,transparent 49.7%,#a3e63508 50%,transparent 50.3%);
+  background-size:58px 58px,58px 58px,116px 116px;
+  mask-image:linear-gradient(to bottom,black 0%,#000b 48%,transparent 92%);
+}
+.background-grid::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:radial-gradient(circle,#c4f36a 0.8px,transparent 1.4px);
+  background-size:92px 92px;
+  background-position:18px 22px;
+  opacity:.14;
+  mask-image:radial-gradient(ellipse at 50% 22%,black 0%,transparent 70%);
+}
+@keyframes lime-aurora{
+  0%{transform:translate3d(-2%,0,0) rotate(-2deg) scale(1)}
+  50%{transform:translate3d(2%,1%,0) rotate(1deg) scale(1.06)}
+  100%{transform:translate3d(-1%,2%,0) rotate(3deg) scale(1.1)}
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}

@@ -186,8 +186,3 @@ body::after {
 .fallback-tech-icon{display:inline-flex!important;align-items:center;justify-content:center;
   min-width:20px;height:16px;color:var(--lime);font-size:10px;font-weight:800;
   letter-spacing:.04em;line-height:1;text-transform:lowercase;flex:0 0 auto}
-
-/* Lime initials fallback and visible retry control */
-.fallback-tech-icon{display:inline-flex!important;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 2px;border-radius:4px;background:#a3e635;color:#17191c!important;font:800 9px 'DM Mono',monospace!important;letter-spacing:0;text-transform:uppercase;line-height:1;flex:0 0 auto}
-.repo-retry{margin-left:8px;padding:5px 10px;border:1px solid #a3e63566;border-radius:6px;background:#a3e63112;color:var(--lime);font:11px 'DM Mono',monospace;cursor:pointer}
-.repo-retry:hover{background:#a3e63225}

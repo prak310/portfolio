@@ -7,7 +7,7 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* Graphite + Lime technology logo chips */
-.tech-chip{display:inline-flex!important;align-items:center;gap:7px}.tech-chip img{width:15px;height:15px;object-fit:contain;flex:0 0 15px}.fallback-tech-icon{display:inline-grid;place-items:center;width:15px;height:15px;color:var(--lime);font-size:14px;line-height:1}
+.tech-chip{display:inline-flex!important;align-items:center;gap:7px}.tech-chip img{width:15px;height:15px;object-fit:contain;flex:0 0 15px}.fallback-tech-icon{display:inline-grid;place-items:center;min-width:20px;height:16px;color:var(--lime);font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1}
 
 /* Owner-curated project and learning sections */
 .detail-label{display:block;color:var(--lime);font:10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
@@ -180,3 +180,9 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::after { animation: none; }
 }
+
+
+/* Auto-generated two-letter lime initials for every technology/practice chip */
+.fallback-tech-icon{display:inline-flex!important;align-items:center;justify-content:center;
+  min-width:20px;height:16px;color:var(--lime);font-size:10px;font-weight:800;
+  letter-spacing:.04em;line-height:1;text-transform:lowercase;flex:0 0 auto}

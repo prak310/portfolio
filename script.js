@@ -15,41 +15,37 @@ nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => 
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Map common tool names to Simple Icons slugs. Icons are monochrome lime to match the theme.
-const toolIcons = {
-  "python": "python", "java": "openjdk", "c++": "cplusplus", "r": "r",
-  "sql": "mysql", "mysql": "mysql", "scikit-learn": "scikitlearn",
-  "tensorflow": "tensorflow", "pytorch": "pytorch", "numpy": "numpy",
-  "pandas": "pandas", "hugging face": "huggingface", "transformers": "huggingface",
-  "jupyter": "jupyter", "google colab": "googlecolab", "colab": "googlecolab",
-  "vs code": "visualstudiocode", "visual studio code": "visualstudiocode",
-  "git": "git", "github": "github", "rest apis": null, "model evaluation": null,
-  "svd": null, "ml": null, "feature engineering": null
-};
-document.querySelectorAll(".project-tags span, .chips .tech-chip").forEach(chip => {
-  if (chip.querySelector("img")) return;
+// Every technology/practice chip uses automatic lime initials, including new items
+// manually added to index.html. No icon-name mapping needs to be maintained.
+function enhanceTechChip(chip) {
+  if (!(chip instanceof HTMLElement) || chip.dataset.initialsReady === "true") return;
+
+  // Remove any old brand/fallback icon so the label is read cleanly.
+  chip.querySelectorAll("img, .fallback-tech-icon").forEach(icon => icon.remove());
   const label = chip.textContent.trim();
-  const slug = Object.prototype.hasOwnProperty.call(toolIcons, label.toLowerCase())
-    ? toolIcons[label.toLowerCase()] : null;
-  if (slug) {
-    const img = document.createElement("img");
-    img.src = `https://cdn.simpleicons.org/${slug}/A3E635`;
-    img.alt = "";
-    img.loading = "lazy";
-    img.className = "tag-tool-icon";
-    img.onerror = () => img.replaceWith(makeFallbackIcon(label));
-    chip.prepend(img);
-  } else {
-    chip.prepend(makeFallbackIcon(label));
-  }
-});
-function makeFallbackIcon(label) {
-  const icon = document.createElement("span");
-  icon.className = "fallback-tech-icon";
-  icon.setAttribute("aria-hidden", "true");
-  icon.textContent = (label.match(/[A-Za-z0-9]/)?.[0] || "✳").toUpperCase();
-  return icon;
+  const initials = (label.match(/[a-z0-9]/gi) || []).slice(0, 2).join("").toLowerCase();
+
+  const mark = document.createElement("span");
+  mark.className = "fallback-tech-icon";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = initials || "•";
+  chip.prepend(mark);
+  chip.dataset.initialsReady = "true";
 }
+
+function enhanceTechChips(root = document) {
+  if (root.matches?.(".tech-chip, .project-tags span")) enhanceTechChip(root);
+  root.querySelectorAll?.(".tech-chip, .project-tags span").forEach(enhanceTechChip);
+}
+
+// Enhance existing chips and any new chips added later to the page.
+enhanceTechChips();
+const techChipObserver = new MutationObserver(mutations => {
+  mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
+    if (node.nodeType === Node.ELEMENT_NODE) enhanceTechChips(node);
+  }));
+});
+techChipObserver.observe(document.body, { childList: true, subtree: true });
 
 // Automatically list public, non-fork, non-archived repositories from the GitHub account.
 // This is independent of the manually curated Projects with Purpose cards above.
